@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Humanoid payload robustness: do locomotion policies survive symmetric and asymmetric payloads, and at what energy cost?"
+version: 0.1.0
+date-released: 2026-12-25
+authors:
+  - family-names: Hussain
+    given-names: Muzammal
+    affiliation: "Independent researcher, Glasgow, United Kingdom"
+    orcid: "https://orcid.org/0009-0001-2570-5686"
+type: software
+license: MIT
+repository-code: "https://github.com/MHKhan50/humanoid-payload-robustness"
+keywords: [humanoid robotics, reinforcement learning, domain randomisation, MuJoCo, payload, energy efficiency]

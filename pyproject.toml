@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hpr"
+version = "0.1.0"
+description = "Do humanoid locomotion policies survive symmetric and asymmetric payloads, and at what energy cost?"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Muzammal Hussain", email = "muzammal@masmatixinnovations.co.uk" }]
+dependencies = ["gymnasium[mujoco]>=1.0", "mujoco>=3.1", "numpy>=1.24"]
+
+[project.optional-dependencies]
+train = ["stable-baselines3>=2.3", "torch>=2.1"]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

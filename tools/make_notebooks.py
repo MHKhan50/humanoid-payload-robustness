@@ -1,0 +1,54 @@
+"""Build the Kaggle notebooks. Each one embeds the current src/hpr package, so it runs without cloning this repo.
+
+Run after any change to src/hpr: python tools/make_notebooks.py
+"""
+import json
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+USER = "muzammalhussain11"
+
+KERNELS = {
+    "hpr-walker2d-cpu": dict(env="Walker2d-v5", steps=300_000, seeds="0,1,2", hours=11.0, gpu=False),
+    "hpr-humanoid-gpu-seed0": dict(env="Humanoid-v5", steps=1_000_000, seeds="0", hours=9.0, gpu=True),
+    "hpr-humanoid-gpu-seed1": dict(env="Humanoid-v5", steps=1_000_000, seeds="1", hours=9.0, gpu=True),
+    "hpr-humanoid-cpu-seed2": dict(env="Humanoid-v5", steps=1_000_000, seeds="2", hours=11.0, gpu=False),
+}
+
+
+def cell(kind, src):
+    c = {"cell_type": kind, "metadata": {}, "source": src}
+    if kind == "code":
+        c.update(execution_count=None, outputs=[])
+    return c
+
+
+def build():
+    files = {f.name: f.read_text() for f in sorted((ROOT / "src" / "hpr").glob("*.py"))}
+    write = "import pathlib\npathlib.Path('hpr').mkdir(exist_ok=True)\nFILES = " + json.dumps(files, indent=0) + \
+            "\nfor name, text in FILES.items():\n    pathlib.Path('hpr', name).write_text(text)\nprint(sorted(FILES))\n"
+    for name, cfg in KERNELS.items():
+        d = ROOT / "notebooks" / name
+        d.mkdir(parents=True, exist_ok=True)
+        run = (f"!python -m hpr.run --env {cfg['env']} --steps {cfg['steps']} --seeds {cfg['seeds']} "
+               f"--hours {cfg['hours']} --episodes 10 --out /kaggle/working/out\n"
+               "!cd /kaggle/working && zip -qr hpr_results.zip out -x 'out/models/*.zip' && ls -la /kaggle/working")
+        nb = {"cells": [
+            cell("markdown", f"# {name}\n\nHumanoid payload robustness: SAC on {cfg['env']}, trained with and without "
+                             "payload randomisation, evaluated on symmetric and asymmetric torso payloads. "
+                             "Code: src/hpr in the project repository (embedded below)."),
+            cell("code", write),
+            cell("code", "!pip install -q 'stable-baselines3>=2.3' 'gymnasium[mujoco]>=1.0' 'mujoco>=3.1'"),
+            cell("code", run),
+        ], "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+                        "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
+        (d / f"{name}.ipynb").write_text(json.dumps(nb, indent=1))
+        meta = {"id": f"{USER}/{name}", "title": name, "code_file": f"{name}.ipynb", "language": "python",
+                "kernel_type": "notebook", "is_private": True, "enable_gpu": cfg["gpu"], "enable_internet": True,
+                "dataset_sources": [], "competition_sources": [], "kernel_sources": []}
+        (d / "kernel-metadata.json").write_text(json.dumps(meta, indent=2))
+    print("built", len(KERNELS), "notebooks")
+
+
+if __name__ == "__main__":
+    build()
