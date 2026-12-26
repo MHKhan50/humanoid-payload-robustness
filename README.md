@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/MHKhan50/humanoid-payload-robustness/actions/workflows/tests.yml/badge.svg)](https://github.com/MHKhan50/humanoid-payload-robustness/actions/workflows/tests.yml)
 
-**Status: Humanoid results in (5 seeds). Walker2d and Ant are being re-run after a fix (see Results).**
+**Status: Humanoid results in (5 seeds). Running: Walker2d and Ant again after a fix (see Results), and a wider training range on the Humanoid.**
 
 A humanoid robot that carries a box, a tool bag or a battery pack on one side has a heavier body and a shifted centre
 of mass. A walking policy learned on the bare robot may fall, slow down or burn much more energy. Domain
@@ -27,6 +27,8 @@ range it saw.
   every reset and undone before the next one.
 - **Training conditions** (`src/hpr/conditions.py`): `nominal` (never sees a payload) and `randomised` (mass 0-15% of
   body mass, lateral offset -0.10 to +0.10 m, sampled every episode). SAC (stable-baselines3); 5 seeds per condition for the Humanoid, 3 for Walker2d and Ant.
+- **Wide range (v0.3):** a third condition, `wide` (mass 0-30%, offset -0.20 to +0.20 m), asks whether training on
+  a range twice as wide covers the heavy loads that the standard range misses, and what it costs on light loads.
 - **Evaluation grid:** mass 0, 5, 10, 15, 20, 30% and offset 0, 0.10, 0.20 m (16 payloads, 10 episodes each).
   Payloads with mass above 15% or offset above 0.10 m are **held out**: the randomised policy never saw them.
 - **Metrics** (`src/hpr/metrics.py`): fall rate (episode ends early because the torso height leaves the healthy
@@ -101,6 +103,8 @@ rebuilds them; CI checks they are up to date), so Kaggle does not need access to
 | `hpr-humanoid-cpu-seed3` | Humanoid-v5, up to 1M steps | 3 | CPU |
 | `hpr-humanoid-cpu-seed4` | Humanoid-v5, up to 1M steps | 4 | CPU |
 | `hpr-ant-cpu` | Ant-v5, 300k steps | 0, 1, 2 | CPU |
+| `hpr-humanoid-wide-gpu-seed0`, `-seed1` | Humanoid-v5, wide range, up to 1M steps | 0, 1 | GPU |
+| `hpr-humanoid-wide-cpu-seed2`, `-seed3`, `-seed4` | Humanoid-v5, wide range, up to 1M steps | 2, 3, 4 | CPU |
 
 Each run has a wall-clock budget; the number of training steps actually reached is recorded in `train_*.json`.
 `bash tools/launch_kaggle.sh <name> ...` pushes only the named notebooks. `python -m hpr.report results/humanoid`

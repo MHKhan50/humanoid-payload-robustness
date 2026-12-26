@@ -8,14 +8,21 @@ import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 USER = "muzammalhussain11"
 
+NR = "nominal,randomised"
 KERNELS = {
-    "hpr-walker2d-cpu": dict(env="Walker2d-v5", steps=300_000, seeds="0,1,2", hours=11.0, gpu=False),
-    "hpr-humanoid-gpu-seed0": dict(env="Humanoid-v5", steps=1_000_000, seeds="0", hours=9.0, gpu=True),
-    "hpr-humanoid-gpu-seed1": dict(env="Humanoid-v5", steps=1_000_000, seeds="1", hours=9.0, gpu=True),
-    "hpr-humanoid-cpu-seed2": dict(env="Humanoid-v5", steps=1_000_000, seeds="2", hours=11.0, gpu=False),
-    "hpr-humanoid-cpu-seed3": dict(env="Humanoid-v5", steps=1_000_000, seeds="3", hours=11.0, gpu=False),
-    "hpr-humanoid-cpu-seed4": dict(env="Humanoid-v5", steps=1_000_000, seeds="4", hours=11.0, gpu=False),
-    "hpr-ant-cpu": dict(env="Ant-v5", steps=300_000, seeds="0,1,2", hours=11.0, gpu=False),
+    "hpr-walker2d-cpu": dict(env="Walker2d-v5", steps=300_000, seeds="0,1,2", hours=11.0, gpu=False, cond=NR),
+    "hpr-humanoid-gpu-seed0": dict(env="Humanoid-v5", steps=1_000_000, seeds="0", hours=9.0, gpu=True, cond=NR),
+    "hpr-humanoid-gpu-seed1": dict(env="Humanoid-v5", steps=1_000_000, seeds="1", hours=9.0, gpu=True, cond=NR),
+    "hpr-humanoid-cpu-seed2": dict(env="Humanoid-v5", steps=1_000_000, seeds="2", hours=11.0, gpu=False, cond=NR),
+    "hpr-humanoid-cpu-seed3": dict(env="Humanoid-v5", steps=1_000_000, seeds="3", hours=11.0, gpu=False, cond=NR),
+    "hpr-humanoid-cpu-seed4": dict(env="Humanoid-v5", steps=1_000_000, seeds="4", hours=11.0, gpu=False, cond=NR),
+    "hpr-ant-cpu": dict(env="Ant-v5", steps=300_000, seeds="0,1,2", hours=11.0, gpu=False, cond=NR),
+    # v0.3: the wide training range on the Humanoid, five seeds
+    "hpr-humanoid-wide-gpu-seed0": dict(env="Humanoid-v5", steps=1_000_000, seeds="0", hours=9.0, gpu=True, cond="wide"),
+    "hpr-humanoid-wide-gpu-seed1": dict(env="Humanoid-v5", steps=1_000_000, seeds="1", hours=9.0, gpu=True, cond="wide"),
+    "hpr-humanoid-wide-cpu-seed2": dict(env="Humanoid-v5", steps=1_000_000, seeds="2", hours=11.0, gpu=False, cond="wide"),
+    "hpr-humanoid-wide-cpu-seed3": dict(env="Humanoid-v5", steps=1_000_000, seeds="3", hours=11.0, gpu=False, cond="wide"),
+    "hpr-humanoid-wide-cpu-seed4": dict(env="Humanoid-v5", steps=1_000_000, seeds="4", hours=11.0, gpu=False, cond="wide"),
 }
 
 
@@ -33,7 +40,7 @@ def build():
     for name, cfg in KERNELS.items():
         d = ROOT / "notebooks" / name
         d.mkdir(parents=True, exist_ok=True)
-        run = (f"!python -m hpr.run --env {cfg['env']} --steps {cfg['steps']} --seeds {cfg['seeds']} "
+        run = (f"!python -m hpr.run --env {cfg['env']} --steps {cfg['steps']} --seeds {cfg['seeds']} --conditions {cfg['cond']} "
                f"--hours {cfg['hours']} --episodes 10 --out /kaggle/working/out\n"
                "!cd /kaggle/working && zip -qr hpr_results.zip out -x 'out/models/*.zip' && ls -la /kaggle/working")
         nb = {"cells": [
