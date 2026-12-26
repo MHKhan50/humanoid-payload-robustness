@@ -19,14 +19,14 @@ range it saw.
 
 ## Method
 
-- **Environments:** Gymnasium MuJoCo `Humanoid-v5` (17 actuated joints, 42 kg) and `Walker2d-v5` as a fast
-  planar check.
+- **Environments:** Gymnasium MuJoCo `Humanoid-v5` (17 actuated joints, 42 kg), with `Walker2d-v5` (planar biped)
+  and `Ant-v5` (quadruped) to see whether the effect is specific to two-legged walking.
 - **Payload model** (`src/hpr/payload.py`): extra torso mass as a fraction of the robot's total mass, and an offset
   of the torso's centre of mass (the payload sits off to one side; fore-aft for the planar Walker2d, where a sideways
   shift would have no effect). Changes are made to the MuJoCo model at
   every reset and undone before the next one.
 - **Training conditions** (`src/hpr/conditions.py`): `nominal` (never sees a payload) and `randomised` (mass 0-15% of
-  body mass, lateral offset -0.10 to +0.10 m, sampled every episode). SAC (stable-baselines3), 3 seeds per condition.
+  body mass, lateral offset -0.10 to +0.10 m, sampled every episode). SAC (stable-baselines3); 5 seeds per condition for the Humanoid, 3 for Walker2d and Ant.
 - **Evaluation grid:** mass 0, 5, 10, 15, 20, 30% and offset 0, 0.10, 0.20 m (16 payloads, 10 episodes each).
   Payloads with mass above 15% or offset above 0.10 m are **held out**: the randomised policy never saw them.
 - **Metrics** (`src/hpr/metrics.py`): fall rate (episode ends early because the torso height leaves the healthy
@@ -52,6 +52,9 @@ rebuilds them; CI checks they are up to date), so Kaggle does not need access to
 | `hpr-humanoid-gpu-seed0` | Humanoid-v5, up to 1M steps | 0 | GPU |
 | `hpr-humanoid-gpu-seed1` | Humanoid-v5, up to 1M steps | 1 | GPU |
 | `hpr-humanoid-cpu-seed2` | Humanoid-v5, up to 1M steps | 2 | CPU |
+| `hpr-humanoid-cpu-seed3` | Humanoid-v5, up to 1M steps | 3 | CPU |
+| `hpr-humanoid-cpu-seed4` | Humanoid-v5, up to 1M steps | 4 | CPU |
+| `hpr-ant-cpu` | Ant-v5, 300k steps | 0, 1, 2 | CPU |
 
 Each run has a wall-clock budget; the number of training steps actually reached is recorded in `train_*.json`.
 

@@ -85,3 +85,9 @@ def test_walker_offset_is_fore_aft():
     env.reset(seed=0)
     t = env.unwrapped.model.body("torso").id
     assert env.axis == 0 and env.unwrapped.model.body_ipos[t][0] > 0
+
+
+def test_ant_payload():
+    env = make("Ant-v5", Payload(0.1, 0.1))
+    env.reset(seed=0)
+    assert env.axis == 1 and math.isclose(env.total_mass, 1.1 * env.total_mass0, rel_tol=1e-9)

@@ -13,6 +13,9 @@ KERNELS = {
     "hpr-humanoid-gpu-seed0": dict(env="Humanoid-v5", steps=1_000_000, seeds="0", hours=9.0, gpu=True),
     "hpr-humanoid-gpu-seed1": dict(env="Humanoid-v5", steps=1_000_000, seeds="1", hours=9.0, gpu=True),
     "hpr-humanoid-cpu-seed2": dict(env="Humanoid-v5", steps=1_000_000, seeds="2", hours=11.0, gpu=False),
+    "hpr-humanoid-cpu-seed3": dict(env="Humanoid-v5", steps=1_000_000, seeds="3", hours=11.0, gpu=False),
+    "hpr-humanoid-cpu-seed4": dict(env="Humanoid-v5", steps=1_000_000, seeds="4", hours=11.0, gpu=False),
+    "hpr-ant-cpu": dict(env="Ant-v5", steps=300_000, seeds="0,1,2", hours=11.0, gpu=False),
 }
 
 
