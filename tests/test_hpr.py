@@ -91,3 +91,18 @@ def test_ant_payload():
     env = make("Ant-v5", Payload(0.1, 0.1))
     env.reset(seed=0)
     assert env.axis == 1 and math.isclose(env.total_mass, 1.1 * env.total_mass0, rel_tol=1e-9)
+
+
+@pytest.mark.parametrize("env_id", ["Humanoid-v5", "Walker2d-v5", "Ant-v5"])
+def test_offset_moves_the_simulated_centre_of_mass(env_id):
+    """Regression: the offset must change the centre of mass MuJoCo simulates, not only the model field."""
+    import mujoco
+
+    pos = []
+    for off in (0.0, 0.2):
+        env = make(env_id, Payload(0.2, off))
+        env.reset(seed=0)
+        model, data = env.unwrapped.model, env.unwrapped.data
+        mujoco.mj_forward(model, data)
+        pos.append(data.xipos[model.body("torso").id].copy())
+    assert np.linalg.norm(pos[1] - pos[0]) > 0.02

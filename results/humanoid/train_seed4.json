@@ -1,0 +1,20 @@
+[
+  {
+    "env": "Humanoid-v5",
+    "condition": "nominal",
+    "seed": 4,
+    "steps_requested": 1000000,
+    "steps_done": 649633,
+    "minutes": 280.5,
+    "last_20_episode_returns_mean": 4906.0160624291875
+  },
+  {
+    "env": "Humanoid-v5",
+    "condition": "randomised",
+    "seed": 4,
+    "steps_requested": 1000000,
+    "steps_done": 640577,
+    "minutes": 280.5,
+    "last_20_episode_returns_mean": 4148.044332779822
+  }
+]

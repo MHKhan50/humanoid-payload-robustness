@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hpr"
-version = "0.1.0"
+version = "0.2.0"
 description = "Do humanoid locomotion policies survive symmetric and asymmetric payloads, and at what energy cost?"
 readme = "README.md"
 requires-python = ">=3.10"

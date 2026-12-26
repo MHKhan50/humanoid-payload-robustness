@@ -65,6 +65,9 @@ class PayloadEnv(gym.Wrapper):
         ipos[self.axis] = (self._mass0 * self._ipos0[self.axis] + added * p.lateral_offset) / m
         model.body_mass[self._torso] = m
         model.body_ipos[self._torso] = ipos
+        # MuJoCo skips body_ipos for bodies compiled with the inertial frame equal to the body frame
+        # ("sameframe", e.g. the Walker2d and Ant torsos); clear the flag so the shifted centre of mass is used.
+        model.body_sameframe[self._torso] = 0
         self.current = p
 
     def reset(self, **kwargs):

@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "Humanoid payload robustness: do locomotion policies survive symmetric and asymmetric payloads, and at what energy cost?"
-version: 0.1.0
-date-released: 2026-12-25
+version: 0.2.0
+date-released: 2026-12-26
 authors:
   - family-names: Hussain
     given-names: Muzammal
