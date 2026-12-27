@@ -106,3 +106,14 @@ def test_offset_moves_the_simulated_centre_of_mass(env_id):
         mujoco.mj_forward(model, data)
         pos.append(data.xipos[model.body("torso").id].copy())
     assert np.linalg.norm(pos[1] - pos[0]) > 0.02
+
+
+def test_walked_needs_no_fall_and_distance():
+    pd = pytest.importorskip("pandas")
+    from hpr.report import WALKED_M, per_seed
+    d = pd.DataFrame({"condition": ["wide"] * 4, "seed": [0] * 4, "mass_frac": [0.2] * 4, "lateral_offset": [0.0] * 4,
+                      "fell": [False, False, True, False], "distance_m": [5.0, 0.3, 6.0, WALKED_M],
+                      "cost_of_transport": [3.0, np.nan, 2.0, 4.0]})
+    r = per_seed(d).iloc[0]
+    assert r.fall == 0.25
+    assert r.walked == 0.5  # standing still (0.3 m) is not walking, and a fall never counts

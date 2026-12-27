@@ -16,6 +16,8 @@ from .payload import Payload
 
 BLUE, YELLOW, RED, GREEN = "#1f5fbf", "#f2c200", "#d62828", "#5cb85c"
 B = 10_000
+WALKED_M = 2.0  # an episode counts as "walked" if the robot did not fall and covered at least this far in 1,000 steps
+COLOURS = (("nominal", BLUE), ("randomised", RED), ("wide", GREEN))
 
 
 def load(folder: Path) -> pd.DataFrame:
@@ -23,9 +25,10 @@ def load(folder: Path) -> pd.DataFrame:
 
 
 def per_seed(d: pd.DataFrame) -> pd.DataFrame:
-    """One row per (condition, seed, payload): fall rate, mean distance, median cost of transport."""
+    """One row per (condition, seed, payload): fall rate, walked rate, mean distance, median cost of transport."""
+    d = d.assign(walked=(~d.fell.astype(bool)) & (d.distance_m >= WALKED_M))
     return (d.groupby(["condition", "seed", "mass_frac", "lateral_offset"])
-             .agg(fall=("fell", "mean"), distance=("distance_m", "mean"),
+             .agg(fall=("fell", "mean"), walked=("walked", "mean"), distance=("distance_m", "mean"),
                   cot=("cost_of_transport", lambda x: np.nanmedian(x) if x.notna().any() else np.nan))
              .reset_index())
 
@@ -43,17 +46,22 @@ def summarise(d: pd.DataFrame) -> dict:
     rng = np.random.default_rng(0)
     ps = per_seed(d)
     seeds = sorted(ps.seed.unique())
+    conds = [c for c in TRAIN if c in set(ps.condition)]
     cells = []
     for (m, o), g in ps.groupby(["mass_frac", "lateral_offset"]):
         row = {"mass_frac": m, "lateral_offset": o, "split": split(Payload(m, o))}
-        for cond in TRAIN:
+        for cond in conds:
             c = g[g.condition == cond].set_index("seed")
-            for k in ("fall", "distance", "cot"):
+            for k in ("fall", "walked", "distance", "cot"):
                 row[f"{cond}_{k}"] = boot_mean(c[k].values, rng)
-        both = g.pivot(index="seed", columns="condition", values="fall").dropna()
-        row["fall_diff_randomised_minus_nominal"] = boot_mean((both["randomised"] - both["nominal"]).values, rng)
+        for k in ("fall", "walked"):
+            pv = g.pivot(index="seed", columns="condition", values=k)
+            for a, b in (("randomised", "nominal"), ("wide", "nominal"), ("wide", "randomised")):
+                if a in pv and b in pv:
+                    both = pv[[a, b]].dropna()
+                    row[f"{k}_diff_{a}_minus_{b}"] = boot_mean((both[a] - both[b]).values, rng)
         cells.append(row)
-    return {"seeds": [int(s) for s in seeds], "episodes_per_cell_per_seed": int(d.groupby(["condition", "seed", "mass_frac", "lateral_offset"]).size().iloc[0]),
+    return {"seeds": [int(s) for s in seeds], "conditions": conds, "episodes_per_cell_per_seed": int(d.groupby(["condition", "seed", "mass_frac", "lateral_offset"]).size().iloc[0]),
             "cells": cells}
 
 
@@ -65,8 +73,10 @@ def figures(d: pd.DataFrame, s: dict, out: Path, title: str) -> None:
     cells = pd.DataFrame(s["cells"])
     fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.2))
     for ax, key, ylabel, scale in [(axes[0], "fall", "Episodes ending in a fall (%)", 100),
-                                   (axes[1], "distance", "Distance walked in 1,000 steps (m)", 1)]:
-        for cond, col in (("nominal", BLUE), ("randomised", RED)):
+                                   (axes[1], "walked", f"Episodes walked ≥{WALKED_M:.0f} m without a fall (%)", 100)]:
+        for cond, col in COLOURS:
+            if f"{cond}_{key}" not in cells:
+                continue
             for off, ls, lab in ((0.0, "-", "centred"), (0.2, "--", "0.2 m off-centre")):
                 c = cells[cells.lateral_offset == off].sort_values("mass_frac")
                 if off == 0.2:  # the unloaded robot has no offset; start both lines from the same point
@@ -86,18 +96,19 @@ def figures(d: pd.DataFrame, s: dict, out: Path, title: str) -> None:
         ax.set_axisbelow(True)
         for sp in ("top", "right"):
             ax.spines[sp].set_visible(False)
-    axes[0].text(24.5, 50, "held out:\nheavier than\ntraining", ha="center", fontsize=8.5, color="#7a6000")
-    axes[0].legend(frameon=False, fontsize=8, loc="lower right")
+    axes[1].text(24.5, 55, "heavier than\nthe 15% range\n(wide trains\nup to 30%)", ha="center", fontsize=8.5, color="#7a6000")
+    axes[0].legend(frameon=False, fontsize=7.5, loc="lower right")
     # cost of transport of the unloaded robot, per seed
     ax = axes[2]
     ps = per_seed(d)
     z = ps[(ps.mass_frac == 0) & (ps.lateral_offset == 0)]
-    for i, (cond, col) in enumerate((("nominal", BLUE), ("randomised", RED))):
+    shown = [(c, col) for c, col in COLOURS if c in set(z.condition)]
+    for i, (cond, col) in enumerate(shown):
         v = z[z.condition == cond].cot.values
         ax.scatter(np.full(len(v), i) + np.linspace(-0.08, 0.08, len(v)), v, color=col, s=30, zorder=3)
         ax.plot([i - 0.2, i + 0.2], [np.nanmean(v)] * 2, color="#333", lw=2)
-    ax.set_xticks([0, 1], ["nominal", "randomised"])
-    ax.set_xlim(-0.6, 1.6)
+    ax.set_xticks(range(len(shown)), [c for c, _ in shown])
+    ax.set_xlim(-0.6, len(shown) - 0.4)
     ax.set_ylabel("Cost of transport, no payload (per seed)")
     ax.grid(axis="y", color="#ddd", lw=0.6)
     ax.set_axisbelow(True)
@@ -115,7 +126,10 @@ def main(argv=None) -> None:
     s = summarise(d)
     (folder / "summary.json").write_text(json.dumps(s, indent=1))
     env = d.env.iloc[0]
-    figures(d, s, folder, f"{env}: SAC trained without payloads (nominal) or with random payloads up to 15% (randomised), {len(s['seeds'])} seeds")
+    title = f"{env}: SAC trained without payloads (nominal), with random payloads up to 15% (randomised)"
+    if "wide" in s["conditions"]:
+        title += " or up to 30% (wide)"
+    figures(d, s, folder, title + f", {len(s['seeds'])} seeds")
     print(json.dumps({k: v for k, v in s.items() if k != "cells"}))
 
 

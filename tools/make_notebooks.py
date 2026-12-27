@@ -23,6 +23,14 @@ KERNELS = {
     "hpr-humanoid-wide-cpu-seed2": dict(env="Humanoid-v5", steps=1_000_000, seeds="2", hours=11.0, gpu=False, cond="wide"),
     "hpr-humanoid-wide-cpu-seed3": dict(env="Humanoid-v5", steps=1_000_000, seeds="3", hours=11.0, gpu=False, cond="wide"),
     "hpr-humanoid-wide-cpu-seed4": dict(env="Humanoid-v5", steps=1_000_000, seeds="4", hours=11.0, gpu=False, cond="wide"),
+    # v0.4: equal training budget. Seeds 2-4 of nominal and randomised stopped at 640k-774k steps (two conditions shared
+    # one CPU budget); one condition per run reaches the full 1M steps, as the wide runs did.
+    "hpr-humanoid-rand1m-gpu-seed2": dict(env="Humanoid-v5", steps=1_000_000, seeds="2", hours=9.0, gpu=True, cond="randomised"),
+    "hpr-humanoid-rand1m-gpu-seed3": dict(env="Humanoid-v5", steps=1_000_000, seeds="3", hours=9.0, gpu=True, cond="randomised"),
+    "hpr-humanoid-rand1m-cpu-seed4": dict(env="Humanoid-v5", steps=1_000_000, seeds="4", hours=11.0, gpu=False, cond="randomised"),
+    "hpr-humanoid-nom1m-cpu-seed2": dict(env="Humanoid-v5", steps=1_000_000, seeds="2", hours=11.0, gpu=False, cond="nominal"),
+    "hpr-humanoid-nom1m-cpu-seed3": dict(env="Humanoid-v5", steps=1_000_000, seeds="3", hours=11.0, gpu=False, cond="nominal"),
+    "hpr-humanoid-nom1m-cpu-seed4": dict(env="Humanoid-v5", steps=1_000_000, seeds="4", hours=11.0, gpu=False, cond="nominal"),
 }
 
 
