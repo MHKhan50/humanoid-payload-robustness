@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/MHKhan50/humanoid-payload-robustness/actions/workflows/tests.yml/badge.svg)](https://github.com/MHKhan50/humanoid-payload-robustness/actions/workflows/tests.yml)
 
-**Status: equal-budget Humanoid results in (every policy trained for the full 1M steps, five seeds per condition), and Walker2d and Ant results after the offset fix. Running: Humanoid seeds 5 and 6 of all three conditions.**
+**Status: equal-budget Humanoid results in (every policy trained for the full 1M steps; seven seeds for nominal and randomised, six for wide), and Walker2d and Ant results after the offset fix. Pending: wide seed 5.**
 
 A humanoid robot that carries a box, a tool bag or a battery pack on one side has a heavier body and a shifted centre
 of mass. A walking policy learned on the bare robot may fall, slow down or burn much more energy. Domain
@@ -26,7 +26,7 @@ range it saw.
   shift would have no effect). Changes are made to the MuJoCo model at
   every reset and undone before the next one.
 - **Training conditions** (`src/hpr/conditions.py`): `nominal` (never sees a payload) and `randomised` (mass 0-15% of
-  body mass, lateral offset -0.10 to +0.10 m, sampled every episode). SAC (stable-baselines3); 5 seeds per condition for the Humanoid, 3 for Walker2d and Ant.
+  body mass, lateral offset -0.10 to +0.10 m, sampled every episode). SAC (stable-baselines3); 7 seeds per condition for the Humanoid (6 so far for `wide`), 3 for Walker2d and Ant.
 - **Wide range (v0.3):** a third condition, `wide` (mass 0-30%, offset -0.20 to +0.20 m), asks whether training on
   a range twice as wide covers the heavy loads that the standard range misses, and what it costs on light loads.
 - **Evaluation grid:** mass 0, 5, 10, 15, 20, 30% and offset 0, 0.10, 0.20 m (16 payloads, 10 episodes each).
@@ -39,45 +39,46 @@ range it saw.
 
 ## Results: Humanoid-v5, equal training budget (1M steps for every policy)
 
-Every policy here was trained for the full 1M SAC steps: seeds 0 and 1 from the first runs (GPU), and seeds 2 to 4
-re-run to 1M steps for nominal and randomised (the first CPU runs had stopped at 640k to 774k steps). Every
-condition has five seeds (0 to 4). Final training returns: nominal
-4,840 to 5,230, randomised 4,500 to 5,040, wide 4,270 to 4,770. Each policy ran 10 episodes on each of the 16
+Every policy here was trained for the full 1M SAC steps: seeds 0 and 1 from the first runs (GPU), seeds 2 to 4
+re-run to 1M steps for nominal and randomised (the first CPU runs had stopped at 640k to 774k steps), and seeds 5
+and 6 added later. Nominal and randomised have seven seeds (0 to 6); wide has six (0 to 4 and 6; seed 5 pending).
+Final training returns: nominal 4,840 to 5,300, randomised 4,500 to 5,040, wide 4,270 to 4,770. Each policy ran 10 episodes on each of the 16
 payloads; intervals are 95% bootstrap intervals over seeds, and differences are paired by seed.
 
 ![Falls, walking and energy under payloads, equal training budget](results/humanoid_1m/payload_robustness.png)
 
 | Payload (mass, offset) | Split | Falls, nominal | Falls, randomised | Falls, wide | Randomised − nominal | Wide − randomised |
 |---|---|---|---|---|---|---|
-| none | in range | 0% | 30% [4, 62] | 38% [16, 70] | **+30 [+4, +62]** | +8 [−38, +62] |
-| 5%, centred | in range | 72% [54, 88] | 18% [6, 34] | 14% [0, 38] | **−54 [−68, −40]** | −4 [−26, +20] |
-| 5%, 0.2 m off-centre | held out | 84% [72, 94] | 24% [6, 46] | 10% [4, 16] | **−60 [−76, −42]** | −14 [−30, 0] |
-| 10%, centred | in range | 94% [82, 100] | 52% [22, 80] | 18% [12, 24] | **−42 [−76, −6]** | −34 [−62, 0] |
-| 10%, 0.1 m off-centre | in range | 96% [92, 100] | 54% [24, 82] | 8% [0, 20] | **−42 [−70, −14]** | **−46 [−76, −18]** |
-| 15%, centred | in range | 100% | 66% [28, 98] | 32% [6, 62] | **−34 [−72, −2]** | −34 [−78, +10] |
-| 20%, centred | held out | 100% | 76% [40, 100] | 46% [10, 82] | −24 [−60, 0] | −30 [−78, +18] |
-| 30%, centred | held out | 100% | 100% | 60% [34, 86] | 0 | **−40 [−66, −14]** |
-| 30%, 0.2 m off-centre | held out | 100% | 100% | 72% [56, 88] | 0 | **−28 [−44, −12]** |
+| none | in range | 1% [0, 4] | 27% [9, 51] | 32% [10, 60] | **+26 [+7, +50]** | +5 [−33, +50] |
+| 5%, centred | in range | 70% [51, 87] | 17% [6, 30] | 12% [0, 32] | **−53 [−74, −30]** | −8 [−27, +13] |
+| 5%, 0.2 m off-centre | held out | 84% [74, 94] | 19% [4, 36] | 8% [3, 13] | **−66 [−81, −50]** | **−13 [−27, −2]** |
+| 10%, centred | in range | 94% [86, 100] | 53% [29, 77] | 15% [7, 23] | **−41 [−71, −11]** | **−43 [−73, −13]** |
+| 10%, 0.1 m off-centre | in range | 96% [91, 99] | 54% [31, 77] | 7% [0, 17] | **−41 [−64, −17]** | **−50 [−75, −25]** |
+| 15%, centred | in range | 100% | 67% [39, 91] | 28% [7, 55] | **−33 [−61, −9]** | **−43 [−80, −2]** |
+| 20%, centred | held out | 100% | 79% [53, 96] | 38% [7, 72] | **−21 [−47, −4]** | −42 [−83, +3] |
+| 30%, centred | held out | 100% | 100% | 60% [38, 82] | 0 | **−40 [−62, −18]** |
+| 30%, 0.2 m off-centre | held out | 100% | 100% | 65% [47, 83] | 0 | **−35 [−53, −17]** |
 
 All 16 cells, with walked rates, distances and cost of transport, are in `results/humanoid_1m/summary.json`.
 
 **Findings (equal budget).**
-1. **Trained to 1M steps, the nominal policy is perfectly steady on the unloaded robot**: no falls in 50 episodes
-   across five seeds, and every episode walks at least 2 m. **But it is very fragile**: a load of 5% of body mass
-   (about 2 kg) makes it fall in 72% of episodes, 84% when the load sits 0.2 m off-centre, and from 10% upwards it
-   never walks 2 m.
-2. **Payload randomisation removes most of that fragility at light loads**: falls drop by 54 to 60 points at 5%,
-   centred or 0.2 m off-centre (twice the largest offset seen in training), and by 34 to 42 points at 10 to 15%.
-3. **Randomisation has a clear price on the unloaded robot.** With equal training, the randomised policy falls
-   in 30% of unloaded episodes against 0% for nominal (difference +30 points, interval +4 to +62), and its cost of
-   transport is higher in every paired seed: 1.43 times nominal on average (interval 1.11 to 1.81). Under the
-   earlier, shorter nominal training this price was hidden, because those nominal policies also fell unloaded (20%).
-4. **The wide range (0 to 30%) cuts falls further at 10% to 30% loads**, by 28 to 46 points against the standard
-   range where the interval excludes zero, but no condition walks 2 m without falling above 15% of body mass: under
-   heavy loads the wide policy mostly stays upright by barely moving.
-5. **Seed-to-seed spread is large.** One wide seed falls in all ten unloaded episodes while another falls in one, and
-   one randomised seed falls in nine of ten. Seeds 5 and 6 are running for all three conditions to narrow the
-   intervals.
+1. **Trained to 1M steps, the nominal policy is very steady on the unloaded robot**: one fall in 70 episodes across
+   seven seeds, and 69 of the 70 walk at least 2 m. **But it is very fragile**: a load of 5% of body mass (about
+   2 kg) makes it fall in 70% of episodes, 84% when the load sits 0.2 m off-centre, and from 10% upwards it never
+   walks 2 m.
+2. **Payload randomisation removes most of that fragility at light loads**: falls drop by 53 to 74 points at 5%,
+   centred or off-centre (up to twice the largest offset seen in training), by 39 to 41 points at 10%, and by 20 to
+   33 points at 15 to 20%, where the interval excludes zero in every cell.
+3. **Randomisation has a clear price in falls on the unloaded robot, but not a clear price in energy.** The
+   randomised policy falls in 27% of unloaded episodes against 1% for nominal (difference +26 points, interval +7
+   to +50). Its cost of transport is 1.23 times nominal on average, but the interval (0.91 to 1.59) includes no
+   change: it is higher in five paired seeds and lower in two. With five seeds the energy price looked clear (1.43,
+   interval 1.11 to 1.81); seeds 5 and 6 show it was not.
+4. **The wide range (0 to 30%) cuts falls further at 10% to 30% loads**, by 33 to 50 points against the standard
+   range where the interval excludes zero, but no condition walks 2 m in more than 60% of episodes at 10% or more,
+   and none walks 2 m at 30%: under heavy loads the wide policy mostly stays upright by barely moving.
+5. **Seed-to-seed spread is large.** One wide seed falls in all ten unloaded episodes while another falls in none,
+   and one randomised seed falls in nine of ten. Seven seeds narrow the intervals but do not remove the spread.
 
 ## Earlier results: Humanoid-v5 with unequal training (5 seeds)
 
@@ -240,9 +241,8 @@ rebuilds the summary and figure from the evaluation CSVs (`results/humanoid_1m` 
 - The payload is a rigid change of torso mass and centre of mass, not a separate object that can swing or slip.
 - SAC with default hyperparameters and 1M steps per Humanoid policy; Walker2d and Ant had only about 290k steps
   each, three seeds. Other algorithms or longer training may behave differently.
-  stopped before 1M steps (equal-budget runs pending). Other algorithms or longer training may behave differently.
 - The 2 m threshold for "walked" is a choice; the per-episode distances are in the evaluation CSVs for other cut-offs.
-- Ten episodes per seed and payload, five seeds: differences under about 20 points in fall rate are not resolved.
+- Ten episodes per seed and payload, six or seven seeds: differences under about 15 points in fall rate are not resolved.
 
 ## Licence
 
