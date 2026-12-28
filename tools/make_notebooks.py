@@ -38,6 +38,11 @@ KERNELS = {
     "hpr-humanoid-nom1m-cpu-seed6": dict(env="Humanoid-v5", steps=1_000_000, seeds="6", hours=11.0, gpu=False, cond="nominal"),
     "hpr-humanoid-rand1m-cpu-seed6": dict(env="Humanoid-v5", steps=1_000_000, seeds="6", hours=11.0, gpu=False, cond="randomised"),
     "hpr-humanoid-wide-cpu-seed6": dict(env="Humanoid-v5", steps=1_000_000, seeds="6", hours=11.0, gpu=False, cond="wide"),
+    # Walker2d and Ant seeds 3 and 4, for five seeds each
+    "hpr-walker2d-cpu-seed3": dict(env="Walker2d-v5", steps=300_000, seeds="3", hours=11.0, gpu=False, cond=NR),
+    "hpr-walker2d-cpu-seed4": dict(env="Walker2d-v5", steps=300_000, seeds="4", hours=11.0, gpu=False, cond=NR),
+    "hpr-ant-cpu-seed3": dict(env="Ant-v5", steps=300_000, seeds="3", hours=11.0, gpu=False, cond=NR),
+    "hpr-ant-cpu-seed4": dict(env="Ant-v5", steps=300_000, seeds="4", hours=11.0, gpu=False, cond=NR),
 }
 
 
