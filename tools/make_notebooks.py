@@ -31,6 +31,13 @@ KERNELS = {
     "hpr-humanoid-nom1m-cpu-seed2": dict(env="Humanoid-v5", steps=1_000_000, seeds="2", hours=11.0, gpu=False, cond="nominal"),
     "hpr-humanoid-nom1m-cpu-seed3": dict(env="Humanoid-v5", steps=1_000_000, seeds="3", hours=11.0, gpu=False, cond="nominal"),
     "hpr-humanoid-nom1m-cpu-seed4": dict(env="Humanoid-v5", steps=1_000_000, seeds="4", hours=11.0, gpu=False, cond="nominal"),
+    # Seeds 5 and 6 for all three conditions, every run to the full 1M steps
+    "hpr-humanoid-nom1m-gpu-seed5": dict(env="Humanoid-v5", steps=1_000_000, seeds="5", hours=9.0, gpu=True, cond="nominal"),
+    "hpr-humanoid-rand1m-gpu-seed5": dict(env="Humanoid-v5", steps=1_000_000, seeds="5", hours=9.0, gpu=True, cond="randomised"),
+    "hpr-humanoid-wide-cpu-seed5": dict(env="Humanoid-v5", steps=1_000_000, seeds="5", hours=11.0, gpu=False, cond="wide"),
+    "hpr-humanoid-nom1m-cpu-seed6": dict(env="Humanoid-v5", steps=1_000_000, seeds="6", hours=11.0, gpu=False, cond="nominal"),
+    "hpr-humanoid-rand1m-cpu-seed6": dict(env="Humanoid-v5", steps=1_000_000, seeds="6", hours=11.0, gpu=False, cond="randomised"),
+    "hpr-humanoid-wide-cpu-seed6": dict(env="Humanoid-v5", steps=1_000_000, seeds="6", hours=11.0, gpu=False, cond="wide"),
 }
 
 
