@@ -229,6 +229,7 @@ rebuilds them; CI checks they are up to date), so Kaggle does not need access to
 | `hpr-humanoid-nom1m-gpu-seed5`, `hpr-humanoid-rand1m-gpu-seed5` | Humanoid-v5, nominal or randomised, 1M steps | 5 | GPU |
 | `hpr-humanoid-wide-cpu-seed5` | Humanoid-v5, wide range, 1M steps | 5 | CPU |
 | `hpr-humanoid-nom1m-cpu-seed6`, `hpr-humanoid-rand1m-cpu-seed6`, `hpr-humanoid-wide-cpu-seed6` | Humanoid-v5, each condition, 1M steps | 6 | CPU |
+| `hpr-walker2d-cpu-seed3`, `-seed4`, `hpr-ant-cpu-seed3`, `-seed4` | Walker2d-v5 or Ant-v5, 300k steps | 3, 4 | CPU |
 
 Each run has a wall-clock budget; the number of training steps actually reached is recorded in `train_*.json`.
 `bash tools/launch_kaggle.sh <name> ...` pushes only the named notebooks. `python -m hpr.report results/humanoid`
