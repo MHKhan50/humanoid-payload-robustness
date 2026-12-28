@@ -96,7 +96,8 @@ def figures(d: pd.DataFrame, s: dict, out: Path, title: str) -> None:
         ax.set_axisbelow(True)
         for sp in ("top", "right"):
             ax.spines[sp].set_visible(False)
-    axes[1].text(24.5, 55, "heavier than\nthe 15% range\n(wide trains\nup to 30%)", ha="center", fontsize=8.5, color="#7a6000")
+    note = "heavier than\nthe 15% range\n(wide trains\nup to 30%)" if "wide" in s["conditions"] else "heavier than\nthe 15% range\n(not trained on)"
+    axes[1].text(24.5, 55, note, ha="center", fontsize=8.5, color="#7a6000")
     axes[0].legend(frameon=False, fontsize=7.5, loc="lower right")
     # cost of transport of the unloaded robot, per seed
     ax = axes[2]
