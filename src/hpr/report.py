@@ -129,7 +129,12 @@ def main(argv=None) -> None:
     title = f"{env}: SAC trained without payloads (nominal), with random payloads up to 15% (randomised)"
     if "wide" in s["conditions"]:
         title += " or up to 30% (wide)"
-    figures(d, s, folder, title + f", {len(s['seeds'])} seeds")
+    counts = d.groupby("condition").seed.nunique()
+    if counts.nunique() == 1:
+        title += f", {int(counts.iloc[0])} seeds"
+    else:
+        title += ", seeds: " + ", ".join(f"{c} {int(counts[c])}" for c in s["conditions"])
+    figures(d, s, folder, title)
     print(json.dumps({k: v for k, v in s.items() if k != "cells"}))
 
 

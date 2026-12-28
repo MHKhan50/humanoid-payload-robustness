@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/MHKhan50/humanoid-payload-robustness/actions/workflows/tests.yml/badge.svg)](https://github.com/MHKhan50/humanoid-payload-robustness/actions/workflows/tests.yml)
 
-**Status: Humanoid results in for three training conditions (5 seeds each). Running: an equal-budget control (nominal and randomised to the full 1M steps for seeds 2 to 4), and Walker2d and Ant again after a fix.**
+**Status: equal-budget Humanoid results in (every policy trained for the full 1M steps; nominal 4 seeds, randomised and wide 5). Running: seed 2 of nominal is being collected, seeds 5 and 6 of all three conditions, and Walker2d and Ant again after a fix.**
 
 A humanoid robot that carries a box, a tool bag or a battery pack on one side has a heavier body and a shifted centre
 of mass. A walking policy learned on the bare robot may fall, slow down or burn much more energy. Domain
@@ -37,7 +37,52 @@ range it saw.
   standing still, an episode also counts as **walked** only if the robot did not fall and covered at least 2 m in
   1,000 steps (about a third of its unloaded pace).
 
-## Results: Humanoid-v5 (5 seeds)
+## Results: Humanoid-v5, equal training budget (1M steps for every policy)
+
+Every policy here was trained for the full 1M SAC steps: seeds 0 and 1 from the first runs (GPU), and seeds 2 to 4
+re-run to 1M steps for nominal and randomised (the first CPU runs had stopped at 640k to 774k steps). Nominal has
+four seeds so far (0, 1, 3, 4; seed 2 is being collected), randomised and wide five. Final training returns: nominal
+4,840 to 5,230, randomised 4,500 to 5,040, wide 4,270 to 4,770. Each policy ran 10 episodes on each of the 16
+payloads; intervals are 95% bootstrap intervals over seeds, and differences are paired by seed.
+
+![Falls, walking and energy under payloads, equal training budget](results/humanoid_1m/payload_robustness.png)
+
+| Payload (mass, offset) | Split | Falls, nominal | Falls, randomised | Falls, wide | Randomised − nominal | Wide − randomised |
+|---|---|---|---|---|---|---|
+| none | in range | 0% [0, 0] | 30% [4, 62] | 38% [16, 70] | +32 [0, +68] | +8 [−40, +60] |
+| 5%, centred | in range | 80% [68, 90] | 18% [6, 34] | 14% [0, 38] | **−60 [−75, −45]** | −4 [−26, +20] |
+| 5%, 0.2 m off-centre | held out | 90% [82, 98] | 24% [6, 46] | 10% [4, 16] | **−62 [−80, −43]** | −14 [−30, 0] |
+| 10%, centred | in range | 92% [77, 100] | 52% [22, 80] | 18% [12, 24] | −27 [−57, +5] | −34 [−62, 0] |
+| 10%, 0.1 m off-centre | in range | 98% [92, 100] | 54% [24, 82] | 8% [0, 20] | **−30 [−60, 0]** | **−46 [−76, −18]** |
+| 15%, centred | in range | 100% | 66% [28, 98] | 32% [6, 62] | −18 [−45, 0] | −34 [−78, +10] |
+| 20%, centred | held out | 100% | 76% [40, 100] | 46% [10, 82] | −8 [−23, 0] | −30 [−78, +18] |
+| 30%, centred | held out | 100% | 100% | 60% [34, 86] | 0 | **−40 [−66, −14]** |
+| 30%, 0.2 m off-centre | held out | 100% | 100% | 72% [56, 88] | 0 | **−28 [−44, −12]** |
+
+All 16 cells, with walked rates, distances and cost of transport, are in `results/humanoid_1m/summary.json`.
+
+**Findings (equal budget).**
+1. **Trained to 1M steps, the nominal policy is perfectly steady on the unloaded robot**: no falls in 40 episodes
+   across four seeds, and every episode walks at least 2 m. **But it is very fragile**: a load of 5% of body mass
+   (about 2 kg) makes it fall in 80% of episodes, 90% when the load sits 0.2 m off-centre, and from 10% upwards it
+   almost never walks 2 m.
+2. **Payload randomisation removes most of that fragility at light loads**: falls drop by about 60 points at 5%,
+   centred or 0.2 m off-centre (twice the largest offset seen in training).
+3. **Randomisation now has a visible price on the unloaded robot.** With equal training, the randomised policy falls
+   in 30% of unloaded episodes against 0% for nominal (difference +32 points, interval 0 to +68), and its cost of
+   transport is higher in every paired seed: 1.36 times nominal on average (interval 1.09 to 1.83). Under the
+   earlier, shorter nominal training this price was hidden, because those nominal policies also fell unloaded (20%).
+4. **The wide range (0 to 30%) cuts falls further at 10% to 30% loads**, by 28 to 46 points against the standard
+   range where the interval excludes zero, but no condition walks 2 m without falling above 15% of body mass: under
+   heavy loads the wide policy mostly stays upright by barely moving.
+5. **Seed-to-seed spread is large.** One wide seed falls in all ten unloaded episodes while another falls in one, and
+   one randomised seed falls in nine of ten. Seeds 5 and 6 are running for all three conditions to narrow the
+   intervals.
+
+## Earlier results: Humanoid-v5 with unequal training (5 seeds)
+
+These first runs gave nominal and randomised seeds 2 to 4 only 640k to 774k steps (CPU time budget), against 1M for
+seeds 0 and 1 and all wide runs. They are kept for the record; the equal-budget results above replace them.
 
 SAC was trained for up to 1M steps per run on Kaggle (seeds 0 and 1 on a T4 GPU reached 1M steps in about
 3.5 hours each; seeds 2 to 4 on CPU stopped at their time budget after 640k to 774k steps). All ten policies walk on
@@ -74,7 +119,7 @@ All 16 cells are in `results/humanoid/summary.json`.
    but it ranges from half to twice the nominal value from seed to seed, and the 95% interval of the mean ratio
    (−17% to +82%) includes no change. Five seeds cannot tell whether randomisation costs energy.
 
-## Results: a wider training range (Humanoid-v5, 5 seeds)
+### A wider training range under the unequal budget (Humanoid-v5, 5 seeds)
 
 The `wide` policies were trained on payloads up to 30% of body mass and 0.20 m off-centre, so every payload in the
 evaluation grid is inside their training range. All five runs reached 1M steps (final training returns 4,270 to
@@ -101,8 +146,7 @@ evaluation grid is inside their training range. All five runs reached 1M steps (
    less often (62% against 80%), but five seeds do not resolve it (the difference interval includes zero). Its cost of
    transport shows no clear change (ratio to randomised 0.85, interval 0.61 to 1.08).
 9. **Caveat: unequal training.** The wide runs had the full 1M steps; the randomised and nominal runs for seeds 2 to 4
-   had 640k to 774k. The equal-budget runs now on Kaggle will show whether part of the difference comes from
-   training length.
+   had 640k to 774k. The equal-budget results at the top of this README remove that difference.
 
 ## Results: Walker2d-v5 and Ant-v5 (re-run pending)
 
@@ -140,17 +184,20 @@ rebuilds them; CI checks they are up to date), so Kaggle does not need access to
 | `hpr-humanoid-rand1m-gpu-seed2`, `-seed3` | Humanoid-v5, randomised only, 1M steps | 2, 3 | GPU |
 | `hpr-humanoid-rand1m-cpu-seed4` | Humanoid-v5, randomised only, 1M steps | 4 | CPU |
 | `hpr-humanoid-nom1m-cpu-seed2`, `-seed3`, `-seed4` | Humanoid-v5, nominal only, 1M steps | 2, 3, 4 | CPU |
+| `hpr-humanoid-nom1m-gpu-seed5`, `hpr-humanoid-rand1m-gpu-seed5` | Humanoid-v5, nominal or randomised, 1M steps | 5 | GPU |
+| `hpr-humanoid-wide-cpu-seed5` | Humanoid-v5, wide range, 1M steps | 5 | CPU |
+| `hpr-humanoid-nom1m-cpu-seed6`, `hpr-humanoid-rand1m-cpu-seed6`, `hpr-humanoid-wide-cpu-seed6` | Humanoid-v5, each condition, 1M steps | 6 | CPU |
 
 Each run has a wall-clock budget; the number of training steps actually reached is recorded in `train_*.json`.
 `bash tools/launch_kaggle.sh <name> ...` pushes only the named notebooks. `python -m hpr.report results/humanoid`
-rebuilds the summary and figure from the evaluation CSVs.
+rebuilds the summary and figure from the evaluation CSVs (`results/humanoid_1m` for the equal-budget set).
 
 ## Limitations
 
 - Simulation only. MuJoCo's humanoid is a simplified model without real actuator limits, battery or foot sensors;
   no physical robot was used.
 - The payload is a rigid change of torso mass and centre of mass, not a separate object that can swing or slip.
-- SAC with default hyperparameters and these budgets; for nominal and randomised, three of the five Humanoid seeds
+- SAC with default hyperparameters and 1M steps per policy. Other algorithms or longer training may behave differently. Nominal has four equal-budget seeds until seed 2 is collected.
   stopped before 1M steps (equal-budget runs pending). Other algorithms or longer training may behave differently.
 - The 2 m threshold for "walked" is a choice; the per-episode distances are in the evaluation CSVs for other cut-offs.
 - Ten episodes per seed and payload, five seeds: differences under about 20 points in fall rate are not resolved.
