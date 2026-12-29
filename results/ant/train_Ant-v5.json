@@ -52,5 +52,41 @@
     "steps_done": 289516,
     "minutes": 93.5,
     "last_20_episode_returns_mean": 1667.7670090784366
+  },
+  {
+    "env": "Ant-v5",
+    "condition": "nominal",
+    "seed": 3,
+    "steps_requested": 300000,
+    "steps_done": 300000,
+    "minutes": 121.4,
+    "last_20_episode_returns_mean": 2023.5748550820595
+  },
+  {
+    "env": "Ant-v5",
+    "condition": "randomised",
+    "seed": 3,
+    "steps_requested": 300000,
+    "steps_done": 300000,
+    "minutes": 112.4,
+    "last_20_episode_returns_mean": 1365.0715932523347
+  },
+  {
+    "env": "Ant-v5",
+    "condition": "nominal",
+    "seed": 4,
+    "steps_requested": 300000,
+    "steps_done": 300000,
+    "minutes": 108.0,
+    "last_20_episode_returns_mean": 1603.8399694250056
+  },
+  {
+    "env": "Ant-v5",
+    "condition": "randomised",
+    "seed": 4,
+    "steps_requested": 300000,
+    "steps_done": 300000,
+    "minutes": 107.5,
+    "last_20_episode_returns_mean": 2319.8075280125745
   }
 ]

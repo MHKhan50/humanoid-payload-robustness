@@ -52,5 +52,41 @@
     "steps_done": 288530,
     "minutes": 93.5,
     "last_20_episode_returns_mean": 2645.9695116351363
+  },
+  {
+    "env": "Walker2d-v5",
+    "condition": "nominal",
+    "seed": 3,
+    "steps_requested": 300000,
+    "steps_done": 300000,
+    "minutes": 87.1,
+    "last_20_episode_returns_mean": 2087.3935976351263
+  },
+  {
+    "env": "Walker2d-v5",
+    "condition": "randomised",
+    "seed": 3,
+    "steps_requested": 300000,
+    "steps_done": 300000,
+    "minutes": 86.7,
+    "last_20_episode_returns_mean": 3150.879324387288
+  },
+  {
+    "env": "Walker2d-v5",
+    "condition": "nominal",
+    "seed": 4,
+    "steps_requested": 300000,
+    "steps_done": 300000,
+    "minutes": 90.9,
+    "last_20_episode_returns_mean": 3434.202803191586
+  },
+  {
+    "env": "Walker2d-v5",
+    "condition": "randomised",
+    "seed": 4,
+    "steps_requested": 300000,
+    "steps_done": 300000,
+    "minutes": 87.9,
+    "last_20_episode_returns_mean": 3452.745696651592
   }
 ]
