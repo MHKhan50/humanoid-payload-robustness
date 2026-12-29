@@ -43,6 +43,13 @@ KERNELS = {
     "hpr-walker2d-cpu-seed4": dict(env="Walker2d-v5", steps=300_000, seeds="4", hours=11.0, gpu=False, cond=NR),
     "hpr-ant-cpu-seed3": dict(env="Ant-v5", steps=300_000, seeds="3", hours=11.0, gpu=False, cond=NR),
     "hpr-ant-cpu-seed4": dict(env="Ant-v5", steps=300_000, seeds="4", hours=11.0, gpu=False, cond=NR),
+    # Walker2d and Ant seeds 5 and 6 (seven seeds each, as for the Humanoid), and one Walker2d nominal policy
+    # trained to 1M steps to test whether the unloaded nominal falls come from short training
+    "hpr-walker2d-cpu-seed5": dict(env="Walker2d-v5", steps=300_000, seeds="5", hours=11.0, gpu=False, cond=NR),
+    "hpr-walker2d-cpu-seed6": dict(env="Walker2d-v5", steps=300_000, seeds="6", hours=11.0, gpu=False, cond=NR),
+    "hpr-ant-cpu-seed5": dict(env="Ant-v5", steps=300_000, seeds="5", hours=11.0, gpu=False, cond=NR),
+    "hpr-ant-cpu-seed6": dict(env="Ant-v5", steps=300_000, seeds="6", hours=11.0, gpu=False, cond=NR),
+    "hpr-walker2d-nom1m-cpu-seed0": dict(env="Walker2d-v5", steps=1_000_000, seeds="0", hours=11.0, gpu=False, cond="nominal"),
 }
 
 
