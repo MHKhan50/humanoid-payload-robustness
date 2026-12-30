@@ -50,6 +50,12 @@ KERNELS = {
     "hpr-ant-cpu-seed5": dict(env="Ant-v5", steps=300_000, seeds="5", hours=11.0, gpu=False, cond=NR),
     "hpr-ant-cpu-seed6": dict(env="Ant-v5", steps=300_000, seeds="6", hours=11.0, gpu=False, cond=NR),
     "hpr-walker2d-nom1m-cpu-seed0": dict(env="Walker2d-v5", steps=1_000_000, seeds="0", hours=11.0, gpu=False, cond="nominal"),
+    # Seeds 7 and 8 on CPU (about 8 to 9 hours each): nine paired seeds for nominal vs randomised, eight for wide
+    "hpr-humanoid-nom1m-cpu-seed7": dict(env="Humanoid-v5", steps=1_000_000, seeds="7", hours=11.0, gpu=False, cond="nominal"),
+    "hpr-humanoid-rand1m-cpu-seed7": dict(env="Humanoid-v5", steps=1_000_000, seeds="7", hours=11.0, gpu=False, cond="randomised"),
+    "hpr-humanoid-wide-cpu-seed7": dict(env="Humanoid-v5", steps=1_000_000, seeds="7", hours=11.0, gpu=False, cond="wide"),
+    "hpr-humanoid-nom1m-cpu-seed8": dict(env="Humanoid-v5", steps=1_000_000, seeds="8", hours=11.0, gpu=False, cond="nominal"),
+    "hpr-humanoid-rand1m-cpu-seed8": dict(env="Humanoid-v5", steps=1_000_000, seeds="8", hours=11.0, gpu=False, cond="randomised"),
 }
 
 

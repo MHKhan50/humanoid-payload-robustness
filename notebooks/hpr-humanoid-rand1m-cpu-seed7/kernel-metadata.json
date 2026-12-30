@@ -1,0 +1,13 @@
+{
+  "id": "muzammalhussain11/hpr-humanoid-rand1m-cpu-seed7",
+  "title": "hpr-humanoid-rand1m-cpu-seed7",
+  "code_file": "hpr-humanoid-rand1m-cpu-seed7.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}
