@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/MHKhan50/humanoid-payload-robustness/actions/workflows/tests.yml/badge.svg)](https://github.com/MHKhan50/humanoid-payload-robustness/actions/workflows/tests.yml)
 
-**Status: equal-budget Humanoid results in (every policy trained for the full 1M steps; seven seeds per condition), and Walker2d and Ant results after the offset fix.**
+**Status: every robot has seven seeds per condition. Humanoid policies were trained for the full 1M steps; Walker2d and Ant for 300k, with one 1M-step Walker2d check.**
 
 A humanoid robot that carries a box, a tool bag or a battery pack on one side has a heavier body and a shifted centre
 of mass. A walking policy learned on the bare robot may fall, slow down or burn much more energy. Domain
@@ -26,7 +26,7 @@ range it saw.
   shift would have no effect). Changes are made to the MuJoCo model at
   every reset and undone before the next one.
 - **Training conditions** (`src/hpr/conditions.py`): `nominal` (never sees a payload) and `randomised` (mass 0-15% of
-  body mass, lateral offset -0.10 to +0.10 m, sampled every episode). SAC (stable-baselines3); 7 seeds per condition for the Humanoid, 5 for Walker2d and Ant.
+  body mass, lateral offset -0.10 to +0.10 m, sampled every episode). SAC (stable-baselines3); 7 seeds per condition for every robot.
 - **Wide range (v0.3):** a third condition, `wide` (mass 0-30%, offset -0.20 to +0.20 m), asks whether training on
   a range twice as wide covers the heavy loads that the standard range misses, and what it costs on light loads.
 - **Evaluation grid:** mass 0, 5, 10, 15, 20, 30% and offset 0, 0.10, 0.20 m (16 payloads, 10 episodes each).
@@ -149,59 +149,75 @@ evaluation grid is inside their training range. All five runs reached 1M steps (
 9. **Caveat: unequal training.** The wide runs had the full 1M steps; the randomised and nominal runs for seeds 2 to 4
    had 640k to 774k. The equal-budget results at the top of this README remove that difference.
 
-## Results: Walker2d-v5 and Ant-v5 (300k steps, 5 seeds)
+## Results: Walker2d-v5 and Ant-v5 (300k steps, 7 seeds)
 
 The first Walker2d and Ant runs showed identical results for every offset: MuJoCo compiles the torso of these two
 models with its inertial frame equal to the body frame and then ignores the inertial position, so the offset never
 reached the simulation. The payload model now clears that flag, a test checks that the simulated centre of mass
 moves for all three robots, and both robots were trained again. Seeds 0 to 2 had a 93-minute CPU budget and reached
-284k to 294k of their 300k steps; seeds 3 and 4 ran the full 300k. These policies are much less trained than the
+284k to 294k of their 300k steps; seeds 3 to 6 ran the full 300k. These policies are much less trained than the
 Humanoid ones; read the results as a first comparison, not a final one. For the planar Walker2d the offset is fore-aft.
 
 ![Walker2d-v5: falls, walking and energy under payloads](results/walker2d/payload_robustness.png)
 
 | Walker2d payload (mass, offset) | Split | Falls, nominal | Falls, randomised | Randomised − nominal |
 |---|---|---|---|---|
-| none | in range | 64% [32, 96] | 8% [2, 14] | **−56 [−82, −28]** |
-| 5%, centred | in range | 84% [72, 94] | 14% [2, 28] | **−70 [−80, −62]** |
-| 5%, 0.2 m off-centre | held out | 90% [78, 100] | 22% [4, 40] | **−68 [−90, −46]** |
-| 10%, centred | in range | 100% | 38% [18, 56] | **−62 [−82, −44]** |
-| 10%, 0.1 m off-centre | in range | 100% | 54% [32, 74] | **−46 [−66, −26]** |
-| 15%, centred | in range | 100% | 72% [52, 92] | **−28 [−48, −8]** |
-| 20%, centred | held out | 100% | 94% [82, 100] | −6 [−18, 0] |
-| 30%, centred | held out | 100% | 94% [82, 100] | −6 [−18, 0] |
+| none | in range | 54% [29, 80] | 9% [3, 14] | **−46 [−69, −24]** |
+| 5%, centred | in range | 76% [63, 89] | 20% [4, 39] | **−56 [−73, −31]** |
+| 5%, 0.2 m off-centre | held out | 83% [63, 97] | 24% [9, 40] | **−59 [−80, −39]** |
+| 10%, centred | in range | 89% [66, 100] | 33% [16, 49] | **−56 [−74, −39]** |
+| 10%, 0.1 m off-centre | in range | 87% [61, 100] | 47% [27, 67] | **−40 [−57, −23]** |
+| 15%, centred | in range | 90% [70, 100] | 64% [41, 86] | **−26 [−40, −11]** |
+| 20%, centred | held out | 94% [83, 100] | 81% [53, 100] | −13 [−30, 0] |
+| 30%, centred | held out | 99% [96, 100] | 84% [61, 100] | −14 [−34, 0] |
 
 ![Ant-v5: falls, walking and energy under payloads](results/ant/payload_robustness.png)
 
 | Ant payload (mass, offset) | Split | Falls, nominal | Falls, randomised | Randomised − nominal |
 |---|---|---|---|---|
-| none | in range | 32% [26, 38] | 52% [32, 72] | +20 [−2, +42] |
-| 5%, centred | in range | 46% [24, 70] | 38% [24, 52] | −8 [−22, +6] |
-| 10%, centred | in range | 36% [24, 48] | 40% [28, 52] | +4 [−4, +14] |
-| 10%, 0.2 m off-centre | held out | 32% [16, 46] | 48% [28, 68] | **+16 [+10, +24]** |
-| 15%, centred | in range | 32% [12, 54] | 36% [14, 62] | +4 [−18, +26] |
-| 20%, centred | held out | 46% [32, 58] | 40% [16, 64] | −6 [−32, +24] |
-| 30%, centred | held out | 42% [28, 56] | 46% [36, 56] | +4 [0, +12] |
-| 30%, 0.2 m off-centre | held out | 36% [26, 46] | 38% [22, 58] | +2 [−16, +22] |
+| none | in range | 30% [24, 36] | 46% [27, 64] | +16 [−4, +34] |
+| 5%, centred | in range | 44% [29, 61] | 37% [27, 47] | −7 [−19, +4] |
+| 10%, centred | in range | 34% [26, 44] | 39% [27, 49] | +4 [−4, +13] |
+| 10%, 0.2 m off-centre | held out | 34% [20, 44] | 40% [24, 57] | +6 [−9, +19] |
+| 15%, centred | in range | 40% [21, 59] | 34% [16, 54] | −6 [−33, +19] |
+| 20%, centred | held out | 51% [39, 61] | 40% [23, 57] | −11 [−30, +11] |
+| 30%, centred | held out | 44% [33, 54] | 40% [27, 51] | −4 [−21, +9] |
+| 30%, 0.2 m off-centre | held out | 46% [31, 60] | 39% [24, 53] | −7 [−29, +13] |
 
 All cells are in `results/walker2d/summary.json` and `results/ant/summary.json`.
 
 **Findings (Walker2d and Ant).**
-1. **Walker2d, the second biped, shows the Humanoid's pattern more strongly**: the nominal policy falls in 84 to 90%
-   of episodes with a 5% load and in all or nearly all from 10% upwards, while randomisation cuts falls by 46 to 82
-   points in every in-range cell up to 10% and by 28 points at 15% centred. The off-centre load hurts the randomised policy more than the centred
-   one (at 10%: 54% falls with a 0.1 m offset against 38% centred, and 84% with the held-out 0.2 m offset).
-2. **At this short training, randomisation also helps the unloaded Walker2d** (falls 8% against 64%, and a lower
-   cost of transport: 0.74 times nominal, interval 0.56 to 0.88). This is the opposite of the Humanoid's price, and
-   most likely because most nominal Walker2d policies are not yet stable at 300k steps: the best-trained nominal
-   seed (training return 3,430) falls in 1 of 10 unloaded episodes, the others (1,110 to 2,580) in 3 to 10. It
-   should not be read as randomisation being free.
-3. **The quadruped Ant shows no clear payload effect.** Its fall rate stays between about 30% and 60% for every load
-   up to 30% of body mass, for both conditions, and only one of 16 cells is resolved: with a 10% load 0.2 m
-   off-centre the randomised policy falls more (+16 points). Within these three robots, the sensitivity to payloads
-   is a problem of two-legged balance, not of legged locomotion in general. The Ant's falls here are mostly the
-   episode ending because the body flips or leaves the healthy height range, which happens with or without a load
-   at this training length.
+**Does longer training remove the Walker2d nominal falls?** One extra run trained the seed-0 nominal Walker2d policy
+for 1M steps instead of 300k (training return 4,420 against 1,860). Falls in 10 episodes per payload:
+
+| Walker2d payload | Nominal, 300k steps | Randomised, 300k steps | Nominal, 1M steps |
+|---|---|---|---|
+| none | 8 | 1 | 0 |
+| 5%, centred | 9 | 0 | 0 |
+| 5%, 0.2 m off-centre | 10 | 0 | 0 |
+| 10%, centred | 10 | 6 | 2 |
+| 10%, 0.1 m off-centre | 10 | 9 | 7 |
+| 10%, 0.2 m off-centre | 10 | 10 | 10 |
+| 15% or more | 10 | 10 | 10 |
+
+The 1M-step results are in `results/walker2d_nom1m/`. This is one seed, so it is a check, not a result.
+
+**Findings (Walker2d and Ant).**
+1. **At 300k steps, randomisation makes Walker2d far more robust**: falls drop by 40 to 66 points in every in-range
+   cell up to 10% and by 26 points at 15% centred, and the off-centre load still hurts (at 10%: 47% falls with a
+   0.1 m offset against 33% centred, 73% with the held-out 0.2 m offset).
+2. **But much of the nominal Walker2d's fragility at 300k steps is short training, not missing randomisation.**
+   Unloaded, the nominal policies fall in 54% of episodes (randomised 9%), and the seeds with the lowest training
+   returns fall most. Trained to 1M steps, the seed-0 nominal policy no longer falls unloaded or with a 5% load,
+   centred or 0.2 m off-centre, where the same seed at 300k fell in 8 to 10 of 10 episodes. At 10% and above it
+   still falls, so randomisation is the likely help for heavier loads; testing that needs randomised policies trained
+   to 1M steps as well. The Humanoid comparison, where every policy had 1M steps, does not have this confound.
+3. **The quadruped Ant shows no payload effect.** Its fall rate stays between about 30% and 60% for every load up to
+   30% of body mass, for both conditions, and none of the 16 differences is resolved with seven seeds (the one cell
+   that looked resolved with five seeds no longer is). Within these three robots, the sensitivity to payloads is a
+   problem of two-legged balance, not of legged locomotion in general. The Ant's falls here are mostly the episode
+   ending because the body flips or leaves the healthy height range, which happens with or without a load at this
+   training length.
 
 ## Run it
 
@@ -247,7 +263,7 @@ rebuilds the summary and figure from the evaluation CSVs (`results/humanoid_1m` 
   no physical robot was used.
 - The payload is a rigid change of torso mass and centre of mass, not a separate object that can swing or slip.
 - SAC with default hyperparameters and 1M steps per Humanoid policy; Walker2d and Ant had only 284k to 300k steps
-  each, five seeds. Other algorithms or longer training may behave differently.
+  each, seven seeds (and one 1M-step Walker2d nominal check). Other algorithms or longer training may behave differently.
 - The 2 m threshold for "walked" is a choice; the per-episode distances are in the evaluation CSVs for other cut-offs.
 - Ten episodes per seed and payload, seven seeds: differences under about 15 points in fall rate are not resolved.
 
