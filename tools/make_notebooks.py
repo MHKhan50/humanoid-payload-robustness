@@ -56,6 +56,13 @@ KERNELS = {
     "hpr-humanoid-wide-cpu-seed7": dict(env="Humanoid-v5", steps=1_000_000, seeds="7", hours=11.0, gpu=False, cond="wide"),
     "hpr-humanoid-nom1m-cpu-seed8": dict(env="Humanoid-v5", steps=1_000_000, seeds="8", hours=11.0, gpu=False, cond="nominal"),
     "hpr-humanoid-rand1m-cpu-seed8": dict(env="Humanoid-v5", steps=1_000_000, seeds="8", hours=11.0, gpu=False, cond="randomised"),
+    # Ten seeds for every Humanoid condition (wide seed 8, all three conditions seed 9), and the randomised partner
+    # of the 1M-step Walker2d nominal check (seed 0), so that check compares like with like
+    "hpr-humanoid-wide-cpu-seed8": dict(env="Humanoid-v5", steps=1_000_000, seeds="8", hours=11.0, gpu=False, cond="wide"),
+    "hpr-humanoid-nom1m-cpu-seed9": dict(env="Humanoid-v5", steps=1_000_000, seeds="9", hours=11.0, gpu=False, cond="nominal"),
+    "hpr-humanoid-rand1m-cpu-seed9": dict(env="Humanoid-v5", steps=1_000_000, seeds="9", hours=11.0, gpu=False, cond="randomised"),
+    "hpr-humanoid-wide-cpu-seed9": dict(env="Humanoid-v5", steps=1_000_000, seeds="9", hours=11.0, gpu=False, cond="wide"),
+    "hpr-walker2d-rand1m-cpu-seed0": dict(env="Walker2d-v5", steps=1_000_000, seeds="0", hours=11.0, gpu=False, cond="randomised"),
 }
 
 
