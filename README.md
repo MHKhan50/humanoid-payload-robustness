@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/MHKhan50/humanoid-payload-robustness/actions/workflows/tests.yml/badge.svg)](https://github.com/MHKhan50/humanoid-payload-robustness/actions/workflows/tests.yml)
 
-**Status: Humanoid has ten seeds for every condition (nominal, randomised, wide), every policy trained for the full 1M steps; Walker2d and Ant have seven seeds per condition at 300k steps, with 1M-step Walker2d checks for one nominal and one randomised seed.**
+**Status: Humanoid has ten seeds for every condition (nominal, randomised, wide), every policy trained for the full 1M steps; Walker2d and Ant have seven seeds per condition at 300k steps, and Walker2d also at 1M steps with four nominal and five randomised seeds.**
 
 A humanoid robot that carries a box, a tool bag or a battery pack on one side has a heavier body and a shifted centre
 of mass. A walking policy learned on the bare robot may fall, slow down or burn much more energy. Domain
@@ -189,28 +189,36 @@ Humanoid ones; read the results as a first comparison, not a final one. For the 
 
 All cells are in `results/walker2d/summary.json` and `results/ant/summary.json`.
 
-**Findings (Walker2d and Ant).**
-**Does longer training remove the Walker2d nominal falls?** One extra run trained the seed-0 nominal Walker2d policy
-for 1M steps instead of 300k (training return 4,420 against 1,860). Falls in 10 episodes per payload:
+**Walker2d at 1M steps: does the effect survive longer training?** The 300k-step Walker2d runs leave open whether
+the nominal policy is fragile because it never saw a payload or only because it was undertrained. So Walker2d was
+trained again for 1M steps: four nominal seeds (0 to 3, all 1M steps, final training returns 4,270 to 4,420) and five
+randomised seeds (0 to 4, final returns 3,740 to 4,640). Randomised seed 0 reached 1M steps; seeds 1 to 4 shared
+Kaggle sessions two at a time and stopped at their time budget after 905k to 947k steps. The randomised policies
+therefore had slightly less training, which works against them, not for them. Falls, with 95% bootstrap intervals
+over seeds (differences paired by seed):
 
-| Walker2d payload | Nominal, 300k steps | Randomised, 300k steps | Nominal, 1M steps | Randomised, 1M steps |
+| Walker2d payload, 1M steps | Split | Nominal fall | Randomised fall | Randomised − nominal |
 |---|---|---|---|---|
-| none | 8 | 1 | 0 | 0 |
-| 5%, centred | 9 | 0 | 0 | 0 |
-| 5%, 0.2 m off-centre | 10 | 0 | 0 | 0 |
-| 10%, centred | 10 | 6 | 2 | 1 |
-| 10%, 0.1 m off-centre | 10 | 9 | 7 | 2 |
-| 10%, 0.2 m off-centre | 10 | 10 | 10 | 9 |
-| 15%, centred | 10 | 10 | 10 | 7 |
-| 15%, off-centre, and 20% or more | 10 | 10 | 10 | 10 (one exception, below) |
+| none | in range | 2% [0, 8] | 0% | −2 [−8, 0] |
+| 5%, centred | in range | 12% [2, 25] | 2% [0, 6] | −10 [−22, 0] |
+| 5%, 0.2 m off-centre | held out | 18% [0, 38] | 2% [0, 6] | −15 [−30, 0] |
+| 10%, centred | in range | 32% [20, 45] | 4% [0, 8] | **−28 [−40, −15]** |
+| 10%, 0.1 m off-centre | in range | 75% [60, 90] | 6% [0, 14] | **−68 [−85, −50]** |
+| 10%, 0.2 m off-centre | held out | 98% [92, 100] | 22% [0, 58] | **−70 [−95, −30]** |
+| 15%, centred | in range | 100% | 22% [6, 46] | **−75 [−95, −45]** |
+| 15%, 0.1 m off-centre | in range | 100% | 30% [8, 66] | **−68 [−95, −22]** |
+| 20%, centred | held out | 100% | 52% [20, 84] | **−57 [−90, −18]** |
+| 30%, centred | held out | 100% | 78% [54, 96] | **−27 [−57, −5]** |
+| 30%, 0.2 m off-centre | held out | 100% | 100% | 0 |
 
-A second run trained the randomised seed-0 policy to 1M steps as well (training return 4,340), so the check compares
-like with like. With equal training both policies walk every unloaded and 5% episode, so the light-load gap seen at
-300k steps disappears. At 10% and 15% the randomised policy falls less (10%, 0.1 m off-centre: 2 against 7 of 10;
-15% centred: 7 against 10), and above that both fall in every episode. The one exception is a single cell: at 30%
-with a 0.1 m offset the randomised policy walked all ten episodes (about 26 m each), while it fell in all ten at 30%
-centred and 0.2 m off-centre; one odd cell in one seed, not a pattern. The results are in `results/walker2d_nom1m/`
-and `results/walker2d_rand1m/`. This is one seed per condition, so it is a check, not a result.
+With 1M steps the nominal Walker2d is steady unloaded (2% falls) and at 5% (8 to 18%), so most of its fragility at
+300k steps was short training. From 10% upwards the gap is large and resolved: the nominal policy falls in 32% to
+100% of episodes, the randomised one in 4% to 78%, a cut of 27 to 75 points in nine of the eleven cells from 10% to
+30%. All 16 cells are in `results/walker2d_1m/summary.json`.
+
+![Walker2d at 1M steps: falls, walking and energy under payloads](results/walker2d_1m/payload_robustness.png)
+
+Four nominal and five randomised seeds is fewer than the Humanoid's ten, so the intervals are wide.
 
 **Findings (Walker2d and Ant).**
 1. **At 300k steps, randomisation makes Walker2d far more robust**: falls drop by 40 to 66 points in every in-range
@@ -218,10 +226,11 @@ and `results/walker2d_rand1m/`. This is one seed per condition, so it is a check
    0.1 m offset against 33% centred, 73% with the held-out 0.2 m offset).
 2. **But much of the nominal Walker2d's fragility at 300k steps is short training, not missing randomisation.**
    Unloaded, the nominal policies fall in 54% of episodes (randomised 9%), and the seeds with the lowest training
-   returns fall most. Trained to 1M steps, the seed-0 nominal policy no longer falls unloaded or with a 5% load,
-   centred or 0.2 m off-centre, where the same seed at 300k fell in 8 to 10 of 10 episodes. At 10% and above it
-   still falls; the randomised seed-0 policy trained to 1M steps falls less at 10% and 15% (above), so randomisation
-   is the likely help for heavier loads, though this rests on one seed. The Humanoid comparison, where every policy had 1M steps, does not have this confound.
+   returns fall most. Trained to 1M steps (four nominal, five randomised seeds, above), the nominal policies fall in
+   only 2% of unloaded and 8 to 18% of 5% episodes. **From 10% upwards randomisation still matters a great deal**:
+   falls drop by 27 to 75 points in nine of the eleven cells from 10% to 30%, every interval excluding zero. So for
+   Walker2d too the payload effect is real once training is long enough; only the light-load part was a training
+   artefact.
 3. **The quadruped Ant shows no payload effect.** Its fall rate stays between about 30% and 60% for every load up to
    30% of body mass, for both conditions, and none of the 16 differences is resolved with seven seeds (the one cell
    that looked resolved with five seeds no longer is). Within these three robots, the sensitivity to payloads is a
@@ -269,6 +278,7 @@ rebuilds them; CI checks they are up to date), so Kaggle does not need access to
 | `hpr-walker2d-rand1m-cpu-seed0` | Walker2d-v5, randomised only, 1M steps | 0 | CPU |
 | `hpr-walker2d-rand1m-cpu-seeds1-2`, `-seeds3-4` | Walker2d-v5, randomised only, 1M steps, two seeds per session | 1 to 4 | CPU |
 | `hpr-walker2d-nom1m-cpu-seed1`, `-seed2`, `-seed3` | Walker2d-v5, nominal only, 1M steps | 1, 2, 3 | CPU |
+| `hpr-walker2d-nom1m-cpu-seed4`, `hpr-walker2d-rand1m-cpu-seed1` to `-seed4` | Walker2d-v5, one run per session so every policy reaches 1M steps | 1 to 4 | CPU |
 
 Each run has a wall-clock budget; the number of training steps actually reached is recorded in `train_*.json`.
 `bash tools/launch_kaggle.sh <name> ...` pushes only the named notebooks. `python -m hpr.report results/humanoid`
@@ -280,7 +290,8 @@ rebuilds the summary and figure from the evaluation CSVs (`results/humanoid_1m` 
   no physical robot was used.
 - The payload is a rigid change of torso mass and centre of mass, not a separate object that can swing or slip.
 - SAC with default hyperparameters and 1M steps per Humanoid policy; Walker2d and Ant had only 284k to 300k steps
-  each, seven seeds (and 1M-step Walker2d checks for one nominal and one randomised seed). Other algorithms or longer training may behave differently.
+  each, seven seeds; the 1M-step Walker2d set has four nominal and five randomised seeds, and randomised seeds 1 to 4
+  stopped at 905k to 947k steps. Other algorithms or longer training may behave differently.
 - The 2 m threshold for "walked" is a choice; the per-episode distances are in the evaluation CSVs for other cut-offs.
 - Ten episodes per seed and payload, seven to ten seeds: differences under about 15 points in fall rate are not resolved.
 

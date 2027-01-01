@@ -71,6 +71,12 @@ KERNELS = {
     "hpr-walker2d-nom1m-cpu-seed1": dict(env="Walker2d-v5", steps=1_000_000, seeds="1", hours=11.0, gpu=False, cond="nominal"),
     "hpr-walker2d-nom1m-cpu-seed2": dict(env="Walker2d-v5", steps=1_000_000, seeds="2", hours=11.0, gpu=False, cond="nominal"),
     "hpr-walker2d-nom1m-cpu-seed3": dict(env="Walker2d-v5", steps=1_000_000, seeds="3", hours=11.0, gpu=False, cond="nominal"),
+    # The shared sessions stopped the randomised seeds 1-4 at 905k-947k steps; one run per session reaches 1M.
+    "hpr-walker2d-nom1m-cpu-seed4": dict(env="Walker2d-v5", steps=1_000_000, seeds="4", hours=11.0, gpu=False, cond="nominal"),
+    "hpr-walker2d-rand1m-cpu-seed1": dict(env="Walker2d-v5", steps=1_000_000, seeds="1", hours=11.0, gpu=False, cond="randomised"),
+    "hpr-walker2d-rand1m-cpu-seed2": dict(env="Walker2d-v5", steps=1_000_000, seeds="2", hours=11.0, gpu=False, cond="randomised"),
+    "hpr-walker2d-rand1m-cpu-seed3": dict(env="Walker2d-v5", steps=1_000_000, seeds="3", hours=11.0, gpu=False, cond="randomised"),
+    "hpr-walker2d-rand1m-cpu-seed4": dict(env="Walker2d-v5", steps=1_000_000, seeds="4", hours=11.0, gpu=False, cond="randomised"),
 }
 
 
