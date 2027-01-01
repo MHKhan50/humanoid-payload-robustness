@@ -1,0 +1,20 @@
+[
+  {
+    "env": "Walker2d-v5",
+    "condition": "randomised",
+    "seed": 1,
+    "steps_requested": 1000000,
+    "steps_done": 905474,
+    "minutes": 300.9,
+    "last_20_episode_returns_mean": 4250.348905068995
+  },
+  {
+    "env": "Walker2d-v5",
+    "condition": "randomised",
+    "seed": 2,
+    "steps_requested": 1000000,
+    "steps_done": 914305,
+    "minutes": 300.9,
+    "last_20_episode_returns_mean": 3741.4714614120194
+  }
+]

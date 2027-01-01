@@ -63,6 +63,20 @@ KERNELS = {
     "hpr-humanoid-rand1m-cpu-seed9": dict(env="Humanoid-v5", steps=1_000_000, seeds="9", hours=11.0, gpu=False, cond="randomised"),
     "hpr-humanoid-wide-cpu-seed9": dict(env="Humanoid-v5", steps=1_000_000, seeds="9", hours=11.0, gpu=False, cond="wide"),
     "hpr-walker2d-rand1m-cpu-seed0": dict(env="Walker2d-v5", steps=1_000_000, seeds="0", hours=11.0, gpu=False, cond="randomised"),
+    # Walker2d at 1M steps for more seeds, to turn the one-seed training-length check into a result. A randomised run
+    # takes about 4.7 hours, so two seeds share one session (budget 5 hours each); a nominal run takes about 5.6 hours,
+    # so it runs alone to reach the full 1M steps.
+    "hpr-walker2d-rand1m-cpu-seeds1-2": dict(env="Walker2d-v5", steps=1_000_000, seeds="1,2", hours=11.8, gpu=False, cond="randomised"),
+    "hpr-walker2d-rand1m-cpu-seeds3-4": dict(env="Walker2d-v5", steps=1_000_000, seeds="3,4", hours=11.8, gpu=False, cond="randomised"),
+    "hpr-walker2d-nom1m-cpu-seed1": dict(env="Walker2d-v5", steps=1_000_000, seeds="1", hours=11.0, gpu=False, cond="nominal"),
+    "hpr-walker2d-nom1m-cpu-seed2": dict(env="Walker2d-v5", steps=1_000_000, seeds="2", hours=11.0, gpu=False, cond="nominal"),
+    "hpr-walker2d-nom1m-cpu-seed3": dict(env="Walker2d-v5", steps=1_000_000, seeds="3", hours=11.0, gpu=False, cond="nominal"),
+    # The shared sessions stopped the randomised seeds 1-4 at 905k-947k steps; one run per session reaches 1M.
+    "hpr-walker2d-nom1m-cpu-seed4": dict(env="Walker2d-v5", steps=1_000_000, seeds="4", hours=11.0, gpu=False, cond="nominal"),
+    "hpr-walker2d-rand1m-cpu-seed1": dict(env="Walker2d-v5", steps=1_000_000, seeds="1", hours=11.0, gpu=False, cond="randomised"),
+    "hpr-walker2d-rand1m-cpu-seed2": dict(env="Walker2d-v5", steps=1_000_000, seeds="2", hours=11.0, gpu=False, cond="randomised"),
+    "hpr-walker2d-rand1m-cpu-seed3": dict(env="Walker2d-v5", steps=1_000_000, seeds="3", hours=11.0, gpu=False, cond="randomised"),
+    "hpr-walker2d-rand1m-cpu-seed4": dict(env="Walker2d-v5", steps=1_000_000, seeds="4", hours=11.0, gpu=False, cond="randomised"),
 }
 
 
